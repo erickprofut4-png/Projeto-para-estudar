@@ -1,750 +1,823 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Estudante Inteligente</title>
-
-<style>
-*{box-sizing:border-box}
-body{
-    margin:0;
-    font-family:Arial,sans-serif;
-    background:#101827;
-    color:white;
-}
-header{
-    background:#1769ff;
-    padding:25px 15px;
-    text-align:center;
-}
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0}
-main{
-    max-width:750px;
-    margin:20px auto;
-    padding:15px;
-}
-.card{
-    background:#1d293b;
-    padding:20px;
-    border-radius:14px;
-    margin-bottom:18px;
-}
-label{
-    display:block;
-    margin:14px 0 7px;
-}
-select,button{
-    width:100%;
-    padding:13px;
-    border:0;
-    border-radius:9px;
-    font-size:16px;
-}
-select{
-    background:#fff;
-    color:#111;
-}
-button{
-    background:#1769ff;
-    color:white;
-    font-weight:bold;
-    cursor:pointer;
-    margin-top:12px;
-}
-button:hover{background:#0751d6}
-.option{
-    display:block;
-    background:#2b3b53;
-    padding:14px;
-    border-radius:9px;
-    margin:10px 0;
-    cursor:pointer;
-}
-.option:hover{background:#354c6c}
-.option input{margin-right:10px}
-#quiz,#result{display:none}
-#feedback{
-    padding:12px;
-    border-radius:9px;
-    margin-top:15px;
-    line-height:1.5;
-}
-.correct{background:#145c36}
-.wrong{background:#752b32}
-.small{
-    color:#b9c8dc;
-    font-size:13px;
-    text-align:center;
-}
-footer{
-    text-align:center;
-    padding:20px;
-    color:#aabbd0;
-}
-</style>
-</head>
-
-<body>
-
-<header>
-    <h1>🎓 ESTUDANTE INTELIGENTE</h1>
-    <p>Aprenda, pratique e teste seus conhecimentos!</p>
-    <p><b>CRIADO POR ERICK MATHEUS SILVA PAIXÃO</b></p>
-</header>
-
-<main>
-
-<div class="card" id="inicio">
-    <h2>📚 Vamos estudar?</h2>
-    <p>Escolha seu ano escolar e a matéria para começar.</p>
-
-    <label>Seu ano escolar:</label>
-    <select id="ano">
-        <option value="1º">1º ano</option>
-        <option value="2º">2º ano</option>
-        <option value="3º">3º ano</option>
-        <option value="4º">4º ano</option>
-        <option value="5º">5º ano</option>
-        <option value="6º">6º ano</option>
-        <option value="7º">7º ano</option>
-        <option value="8º">8º ano</option>
-        <option value="9º">9º ano</option>
-    </select>
-
-    <label>Escolha a matéria:</label>
-    <select id="materia">
-        <option value="Português">Português</option>
-        <option value="Matemática">Matemática</option>
-        <option value="Ciências">Ciências</option>
-        <option value="História">História</option>
-        <option value="Geografia">Geografia</option>
-        <option value="Inglês">Inglês</option>
-        <option value="Arte">Arte</option>
-        <option value="Educação Física">Educação Física</option>
-        <option value="Informática">Informática e Tecnologia</option>
-        <option value="Ensino Religioso">Ensino Religioso</option>
-    </select>
-
-    <label>Quantidade de perguntas:</label>
-    <select id="quantidade">
-        <option value="5">5 perguntas</option>
-        <option value="10">10 perguntas</option>
-        <option value="15">15 perguntas</option>
-    </select>
-
-    <button onclick="iniciar()">🚀 COMEÇAR SIMULADO</button>
-</div>
-
-<div class="card" id="quiz">
-    <h2 id="titulo"></h2>
-    <p id="progresso"></p>
-    <h3 id="pergunta"></h3>
-    <div id="alternativas"></div>
-    <div id="feedback"></div>
-    <button id="confirmar" onclick="responder()">CONFIRMAR RESPOSTA</button>
-    <button id="proxima" onclick="proxima()" style="display:none">PRÓXIMA PERGUNTA ➜</button>
-</div>
-
-<div class="card" id="result">
-    <h2>🏆 Resultado do simulado</h2>
-    <h1 id="nota"></h1>
-    <p id="mensagem"></p>
-    <button onclick="voltar()">FAZER OUTRO SIMULADO</button>
-</div>
-
-</main>
-
-<footer>
-    ESTUDANTE INTELIGENTE © 2026
-    <p>Conhecimento é poder!</p>
-</footer>
-
-<script>
-
-const banco = {
-
-"Português":[
-{
-p:"Qual é o plural de cidadão?",
-a:["Cidadões","Cidadãos","Cidadães","Cidadãoses"],
-c:1,e:"O plural de cidadão é cidadãos."
-},
-{
-p:"Qual palavra é um substantivo?",
-a:["Bonito","Correr","Casa","Rapidamente"],
-c:2,e:"Casa é um substantivo, pois nomeia um ser ou objeto."
-},
-{
-p:"Qual é o contrário de feliz?",
-a:["Alegre","Contente","Triste","Animado"],
-c:2,e:"Triste é o antônimo de feliz."
-},
-{
-p:"Qual destas palavras é um verbo?",
-a:["Mesa","Cantar","Azul","Janela"],
-c:1,e:"Cantar é um verbo, pois indica uma ação."
-},
-{
-p:"Qual sinal usamos no final de uma pergunta?",
-a:["Ponto final","Vírgula","Interrogação","Dois-pontos"],
-c:2,e:"O ponto de interrogação é usado em perguntas."
-},
-{
-p:"Qual palavra está escrita corretamente?",
-a:["Excessão","Exceção","Escessão","Eceção"],
-c:1,e:"A escrita correta é exceção."
-},
-{
-p:"Na frase 'O menino correu', qual é o verbo?",
-a:["O","Menino","Correu","Nenhuma"],
-c:2,e:"Correu é o verbo da frase."
-},
-{
-p:"Qual é o feminino de ator?",
-a:["Atora","Atriz","Atores","Atora feminina"],
-c:1,e:"O feminino de ator é atriz."
-},
-{
-p:"Qual destas palavras é um adjetivo?",
-a:["Beleza","Bonito","Correr","Livro"],
-c:1,e:"Bonito é um adjetivo, pois caracteriza algo."
-},
-{
-p:"Qual é o coletivo de peixes?",
-a:["Cardume","Matilha","Enxame","Alcateia"],
-c:0,e:"Cardume é o coletivo de peixes."
-}
-],
-
-"Matemática":[
-{
-p:"Quanto é 8 × 7?",
-a:["54","56","64","48"],
-c:1,e:"8 vezes 7 é igual a 56."
-},
-{
-p:"Quanto é 100 dividido por 4?",
-a:["20","25","30","40"],
-c:1,e:"100 ÷ 4 = 25."
-},
-{
-p:"Qual é o resultado de 125 + 75?",
-a:["150","175","200","225"],
-c:2,e:"125 + 75 = 200."
-},
-{
-p:"Quanto é 15 × 3?",
-a:["30","35","45","50"],
-c:2,e:"15 vezes 3 é igual a 45."
-},
-{
-p:"Qual é a metade de 90?",
-a:["30","40","45","50"],
-c:2,e:"90 dividido por 2 é igual a 45."
-},
-{
-p:"Quantos lados tem um hexágono?",
-a:["4","5","6","8"],
-c:2,e:"Um hexágono possui seis lados."
-},
-{
-p:"Quanto é 200 - 85?",
-a:["105","115","125","135"],
-c:1,e:"200 - 85 = 115."
-},
-{
-p:"Qual fração representa metade?",
-a:["1/3","1/4","1/2","1/5"],
-c:2,e:"1/2 representa uma de duas partes iguais."
-},
-{
-p:"Quanto é 9 ao quadrado?",
-a:["18","27","72","81"],
-c:3,e:"9 × 9 = 81."
-},
-{
-p:"Quantos centímetros tem um metro?",
-a:["10","50","100","1000"],
-c:2,e:"Um metro possui 100 centímetros."
-}
-],
-
-"Ciências":[
-{
-p:"Qual é a principal fonte natural de energia da Terra?",
-a:["Lua","Sol","Marte","Vento"],
-c:1,e:"O Sol fornece luz e calor para nosso planeta."
-},
-{
-p:"Qual órgão bombeia o sangue?",
-a:["Pulmão","Cérebro","Coração","Estômago"],
-c:2,e:"O coração bombeia o sangue pelo corpo."
-},
-{
-p:"Qual é a fórmula química da água?",
-a:["CO2","O2","H2O","NaCl"],
-c:2,e:"A água é formada por dois átomos de hidrogênio e um de oxigênio."
-},
-{
-p:"Como as plantas produzem seu alimento?",
-a:["Fotossíntese","Respiração","Digestão","Evaporação"],
-c:0,e:"As plantas realizam fotossíntese usando luz, água e gás carbônico."
-},
-{
-p:"Qual destes animais é mamífero?",
-a:["Tubarão","Galinha","Golfinho","Sapo"],
-c:2,e:"O golfinho é mamífero e respira por pulmões."
-},
-{
-p:"Qual gás precisamos respirar para sobreviver?",
-a:["Oxigênio","Hélio","Metano","Nitrogênio puro"],
-c:0,e:"O oxigênio é utilizado pelas células na respiração."
-},
-{
-p:"Em qual estado a água fica quando congela?",
-a:["Gasoso","Líquido","Sólido","Plasma"],
-c:2,e:"Quando congela, a água se transforma em gelo, seu estado sólido."
-},
-{
-p:"Qual planeta é conhecido como planeta vermelho?",
-a:["Vênus","Marte","Saturno","Netuno"],
-c:1,e:"Marte é conhecido como planeta vermelho."
-},
-{
-p:"Qual órgão usamos principalmente para respirar?",
-a:["Pulmões","Rins","Fígado","Coração"],
-c:0,e:"Os pulmões são os principais órgãos do sistema respiratório."
-},
-{
-p:"O que é energia renovável?",
-a:["Energia que nunca pode ser usada","Energia de fontes que se renovam naturalmente","Energia somente de carvão","Energia que não existe"],
-c:1,e:"Fontes renováveis, como sol e vento, se renovam naturalmente."
-}
-],
-
-"História":[
-{
-p:"Qual povo construiu as pirâmides do Egito?",
-a:["Romanos","Egípcios antigos","Gregos","Maias"],
-c:1,e:"As pirâmides foram construídas no Egito Antigo."
-},
-{
-p:"Quem foi o primeiro presidente do Brasil?",
-a:["Getúlio Vargas","Dom Pedro II","Deodoro da Fonseca","Juscelino Kubitschek"],
-c:2,e:"Deodoro da Fonseca foi o primeiro presidente do Brasil."
-},
-{
-p:"Em que ano aconteceu a Independência do Brasil?",
-a:["1500","1822","1889","1922"],
-c:1,e:"A Independência do Brasil foi proclamada em 1822."
-},
-{
-p:"Quem chegou ao Brasil em 1500, segundo a história tradicional?",
-a:["Cristóvão Colombo","Pedro Álvares Cabral","Dom Pedro I","Tiradentes"],
-c:1,e:"A expedição portuguesa comandada por Cabral chegou ao território em 1500."
-},
-{
-p:"Qual civilização construiu Machu Picchu?",
-a:["Inca","Romana","Egípcia","Grega"],
-c:0,e:"Machu Picchu foi construída pelos incas."
-},
-{
-p:"Em que ano foi proclamada a República no Brasil?",
-a:["1822","1888","1889","1900"],
-c:2,e:"A República foi proclamada em 15 de novembro de 1889."
-},
-{
-p:"A Lei Áurea está relacionada ao fim de qual prática?",
-a:["Monarquia","Escravidão no Brasil","Comércio","Agricultura"],
-c:1,e:"A Lei Áurea, de 1888, aboliu legalmente a escravidão no Brasil."
-},
-{
-p:"Qual era o principal meio de transporte nas grandes navegações?",
-a:["Aviões","Navios","Trens","Automóveis"],
-c:1,e:"Os navios eram fundamentais nas grandes navegações."
-},
-{
-p:"Quem foi Tiradentes?",
-a:["Um líder ligado à Inconfidência Mineira","Um imperador","Um navegador","Um presidente"],
-c:0,e:"Tiradentes participou da Inconfidência Mineira."
-},
-{
-p:"Qual povo antigo desenvolveu a democracia em Atenas?",
-a:["Egípcios","Gregos","Persas","Fenícios"],
-c:1,e:"A democracia ateniense surgiu na Grécia Antiga."
-}
-],
-
-"Geografia":[
-{
-p:"Qual é o maior país da América do Sul em território?",
-a:["Argentina","Brasil","Chile","Peru"],
-c:1,e:"O Brasil é o maior país da América do Sul."
-},
-{
-p:"Qual é a capital do Brasil?",
-a:["Rio de Janeiro","São Paulo","Brasília","Salvador"],
-c:2,e:"Brasília é a capital do Brasil."
-},
-{
-p:"Em qual continente fica o Brasil?",
-a:["Europa","Ásia","África","América"],
-c:3,e:"O Brasil está localizado na América do Sul."
-},
-{
-p:"Qual é o maior oceano do planeta?",
-a:["Atlântico","Índico","Pacífico","Ártico"],
-c:2,e:"O oceano Pacífico é o maior do planeta."
-},
-{
-p:"Qual é o nome da linha imaginária que divide a Terra em hemisférios Norte e Sul?",
-a:["Trópico de Câncer","Linha do Equador","Meridiano de Greenwich","Trópico de Capricórnio"],
-c:1,e:"A Linha do Equador divide a Terra em hemisférios Norte e Sul."
-},
-{
-p:"Qual região brasileira abriga grande parte da Floresta Amazônica?",
-a:["Sul","Sudeste","Norte","Centro-Oeste"],
-c:2,e:"A região Norte abriga grande parte da Amazônia brasileira."
-},
-{
-p:"O que é clima?",
-a:["Condição do tempo em um único minuto","Padrão das condições atmosféricas observado por longos períodos","Tipo de solo","Movimento dos rios"],
-c:1,e:"Clima é o comportamento médio da atmosfera ao longo de muitos anos."
-},
-{
-p:"Qual é o continente mais populoso?",
-a:["Europa","África","Ásia","Oceania"],
-c:2,e:"A Ásia é o continente mais populoso."
-},
-{
-p:"Qual é o principal objetivo de um mapa?",
-a:["Representar espaços geográficos","Prever terremotos","Medir temperatura corporal","Contar habitantes automaticamente"],
-c:0,e:"Mapas representam lugares e informações geográficas."
-},
-{
-p:"Qual destes é um recurso natural?",
-a:["Plástico","Petróleo","Celular","Vidro fabricado"],
-c:1,e:"O petróleo é um recurso natural extraído do subsolo."
-}
-],
-
-"Inglês":[
-{
-p:"O que significa 'Apple'?",
-a:["Banana","Maçã","Laranja","Uva"],
-c:1,e:"Apple significa maçã."
-},
-{
-p:"Como se diz 'cachorro' em inglês?",
-a:["Cat","Bird","Dog","Fish"],
-c:2,e:"Dog significa cachorro."
-},
-{
-p:"O que significa 'Good morning'?",
-a:["Boa noite","Bom dia","Boa tarde","Até logo"],
-c:1,e:"Good morning significa bom dia."
-},
-{
-p:"Qual é a tradução de 'Book'?",
-a:["Livro","Mesa","Cadeira","Caneta"],
-c:0,e:"Book significa livro."
-},
-{
-p:"Como se diz 'água' em inglês?",
-a:["Fire","Earth","Water","Air"],
-c:2,e:"Water significa água."
-},
-{
-p:"O que significa 'Thank you'?",
-a:["Desculpe","Obrigado","Olá","Tchau"],
-c:1,e:"Thank you significa obrigado ou obrigada."
-},
-{
-p:"Qual é o plural de 'Child'?",
-a:["Childs","Children","Childes","Childrens"],
-c:1,e:"O plural irregular de child é children."
-},
-{
-p:"Como se diz 'vermelho' em inglês?",
-a:["Blue","Green","Red","Yellow"],
-c:2,e:"Red significa vermelho."
-},
-{
-p:"O que significa 'I am happy'?",
-a:["Eu estou feliz","Eu estou cansado","Eu estou triste","Eu estou com fome"],
-c:0,e:"I am happy significa eu estou feliz."
-},
-{
-p:"Qual é a tradução de 'House'?",
-a:["Carro","Casa","Escola","Rua"],
-c:1,e:"House significa casa."
-}
-],
-
-"Arte":[
-{
-p:"Quais são as três cores primárias tradicionais na pintura?",
-a:["Verde, roxo e laranja","Vermelho, amarelo e azul","Preto, branco e cinza","Rosa, marrom e verde"],
-c:1,e:"Na teoria tradicional das cores para pintura, são vermelho, amarelo e azul."
-},
-{
-p:"Qual destas formas é uma escultura?",
-a:["Uma música","Uma obra tridimensional","Um poema","Uma fotografia apenas"],
-c:1,e:"A escultura é uma forma de arte tridimensional."
-},
-{
-p:"Qual instrumento possui teclas?",
-a:["Violino","Piano","Flauta","Tambor"],
-c:1,e:"O piano é um instrumento de teclas."
-},
-{
-p:"O que é teatro?",
-a:["Uma apresentação artística com interpretação","Uma modalidade de corrida","Um tipo de pintura","Uma conta matemática"],
-c:0,e:"O teatro é uma arte que utiliza interpretação e encenação."
-},
-{
-p:"Qual destes é um elemento visual da arte?",
-a:["Linha","Velocidade","Temperatura","Peso corporal"],
-c:0,e:"A linha é um dos elementos visuais utilizados na arte."
-}
-],
-
-"Educação Física":[
-{
-p:"Qual esporte é praticado com os pés e uma bola?",
-a:["Basquete","Vôlei","Futebol","Tênis de mesa"],
-c:2,e:"No futebol, os jogadores utilizam principalmente os pés para conduzir a bola."
-},
-{
-p:"Quantos jogadores de cada equipe começam uma partida de futebol em campo?",
-a:["5","7","11","12"],
-c:2,e:"Cada equipe começa com 11 jogadores em campo."
-},
-{
-p:"Qual é um benefício da atividade física?",
-a:["Prejudicar o coração","Melhorar a saúde","Diminuir a disposição","Impedir o crescimento"],
-c:1,e:"A atividade física ajuda a melhorar a saúde e o condicionamento."
-},
-{
-p:"Qual esporte utiliza uma cesta?",
-a:["Natação","Basquete","Judô","Corrida"],
-c:1,e:"O basquete é praticado com o objetivo de acertar a bola na cesta."
-},
-{
-p:"Por que devemos alongar o corpo?",
-a:["Para preparar a musculatura","Para ficar sem energia","Para evitar beber água","Para parar de respirar"],
-c:0,e:"O alongamento pode ajudar na mobilidade e na preparação do corpo."
-}
-],
-
-"Informática":[
-{
-p:"O que é um computador?",
-a:["Um aparelho eletrônico que processa informações","Um alimento","Um animal","Uma ferramenta de jardinagem"],
-c:0,e:"O computador processa dados e executa tarefas."
-},
-{
-p:"Qual destes é um navegador de internet?",
-a:["Google Chrome","Calculadora","Bloco de notas","Paint"],
-c:0,e:"O Google Chrome é um navegador de internet."
-},
-{
-p:"O que significa a sigla Wi-Fi?",
-a:["Uma tecnologia de conexão sem fio","Um tipo de teclado","Uma peça do computador","Um programa de desenho"],
-c:0,e:"Wi-Fi é uma tecnologia usada para conexões de rede sem fio."
-},
-{
-p:"Qual componente é conhecido como cérebro do computador?",
-a:["Monitor","Teclado","Processador","Mouse"],
-c:2,e:"O processador executa instruções e realiza operações."
-},
-{
-p:"Qual atitude ajuda a proteger suas contas na internet?",
-a:["Compartilhar senhas","Usar senhas fortes","Clicar em qualquer link","Enviar códigos para desconhecidos"],
-c:1,e:"Senhas fortes ajudam a proteger suas contas."
-}
-],
-
-"Ensino Religioso":[
-{
-p:"O que é respeito?",
-a:["Tratar as pessoas com consideração","Ofender quem pensa diferente","Impedir opiniões","Ignorar os outros"],
-c:0,e:"Respeitar é tratar as pessoas com consideração e dignidade."
-},
-{
-p:"O que significa diversidade?",
-a:["Todos serem exatamente iguais","Existência de diferenças entre pessoas e culturas","Não aceitar diferenças","Ter apenas uma opinião"],
-c:1,e:"Diversidade é a variedade de características, culturas e ideias."
-},
-{
-p:"Qual atitude demonstra empatia?",
-a:["Zombar de alguém","Tentar compreender o sentimento de outra pessoa","Ignorar quem precisa de ajuda","Brigar por qualquer motivo"],
-c:1,e:"Empatia é tentar compreender os sentimentos e perspectivas de outras pessoas."
-},
-{
-p:"O que é diálogo?",
-a:["Uma conversa entre pessoas","Uma competição esportiva","Uma discussão sem escuta","Uma forma de isolamento"],
-c:0,e:"Diálogo é uma conversa com troca de ideias."
-},
-{
-p:"Por que é importante respeitar diferentes crenças?",
-a:["Porque todos devem pensar igual","Porque cada pessoa tem direito às suas convicções","Porque uma opinião deve ser obrigatória","Porque diferenças devem ser proibidas"],
-c:1,e:"O respeito à liberdade de crença é importante para a convivência."
-}
-]
-
-};
-
-let questoes=[];
-let indice=0;
-let pontos=0;
-let selecionada=-1;
-let respondida=false;
-
-function iniciar(){
-
-    const materia=document.getElementById("materia").value;
-    const ano=document.getElementById("ano").value;
-    const quantidade=Number(document.getElementById("quantidade").value);
-
-    questoes=[...banco[materia]];
-
-    questoes.sort(()=>Math.random()-0.5);
-    questoes=questoes.slice(0,Math.min(quantidade,questoes.length));
-
-    indice=0;
-    pontos=0;
-
-    document.getElementById("inicio").style.display="none";
-    document.getElementById("result").style.display="none";
-    document.getElementById("quiz").style.display="block";
-
-    document.getElementById("titulo").innerText=
-        materia+" - "+ano+" ano";
-
-    mostrarPergunta();
-}
-
-function mostrarPergunta(){
-
-    selecionada=-1;
-    respondida=false;
-
-    let q=questoes[indice];
-
-    document.getElementById("progresso").innerText=
-        "Pergunta "+(indice+1)+" de "+questoes.length;
-
-    document.getElementById("pergunta").innerText=q.p;
-
-    let html="";
-
-    q.a.forEach((alternativa,i)=>{
-        html+=`
-        <label class="option">
-        <input type="radio" name="resposta" value="${i}"
-        onchange="selecionada=${i}">
-        ${String.fromCharCode(65+i)}) ${alternativa}
-        </label>`;
-    });
-
-    document.getElementById("alternativas").innerHTML=html;
-
-    document.getElementById("feedback").innerHTML="";
-    document.getElementById("feedback").className="";
-
-    document.getElementById("confirmar").style.display="block";
-    document.getElementById("proxima").style.display="none";
-}
-
-function responder(){
-
-    if(selecionada===-1){
-        alert("Escolha uma alternativa primeiro!");
-        return;
-    }
-
-    if(respondida)return;
-
-    respondida=true;
-
-    let q=questoes[indice];
-    let feedback=document.getElementById("feedback");
-
-    if(selecionada===q.c){
-
-        pontos++;
-
-        feedback.className="correct";
-
-        feedback.innerHTML=
-        "✅ <b>Resposta correta!</b><br>"+q.e;
-
-    }else{
-
-        feedback.className="wrong";
-
-        feedback.innerHTML=
-        "❌ <b>Resposta incorreta!</b><br>"+
-        "Resposta certa: "+q.a[q.c]+".<br>"+q.e;
-    }
-
-    document.getElementById("confirmar").style.display="none";
-    document.getElementById("proxima").style.display="block";
-
-    if(indice===questoes.length-1){
-        document.getElementById("proxima").innerText="VER RESULTADO 🏆";
-    }
-}
-
-function proxima(){
-
-    indice++;
-
-    if(indice<questoes.length){
-        document.getElementById("proxima").innerText="PRÓXIMA PERGUNTA ➜";
-        mostrarPergunta();
-    }else{
-        finalizar();
-    }
-}
-
-function finalizar(){
-
-    document.getElementById("quiz").style.display="none";
-    document.getElementById("result").style.display="block";
-
-    let porcentagem=Math.round((pontos/questoes.length)*100);
-
-    document.getElementById("nota").innerText=
-        pontos+" de "+questoes.length+" acertos";
-
-    let mensagem="";
-
-    if(porcentagem===100){
-        mensagem="🏆 Excelente! Você acertou todas!";
-    }else if(porcentagem>=70){
-        mensagem="👏 Muito bem! Você teve um ótimo resultado!";
-    }else if(porcentagem>=50){
-        mensagem="👍 Bom trabalho! Continue estudando!";
-    }else{
-        mensagem="📚 Não desista! Estude mais um pouco e tente novamente.";
-    }
-
-    document.getElementById("mensagem").innerText=
-        mensagem+" Sua nota foi "+porcentagem+"%.";
-}
-
-function voltar(){
-
-    document.getElementById("result").style.display="none";
-    document.getElementById("inicio").style.display="block";
-
-}
-
-</script>
-
-</body>
-                        </html>
+<!DOCTYPE html>  <html lang="pt-BR">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>ESTUDANTE INTELIGENTE</title>  <style>  
+*{box-sizing:border-box}  
+body{  
+ margin:0;  
+ background:#071426;  
+ color:white;  
+ font-family:Arial,sans-serif;  
+}  
+header{  
+ background:linear-gradient(135deg,#0759c7,#00a6c7);  
+ padding:28px 12px;  
+ text-align:center;  
+}  
+header h1{margin:0;font-size:27px}  
+.credito{font-size:12px;margin-top:14px}  
+main{max-width:750px;margin:auto;padding:15px}  
+.card{  
+ background:#10243e;  
+ border:1px solid #294968;  
+ border-radius:15px;  
+ padding:18px;  
+ margin-bottom:17px;  
+}  
+label{  
+ display:block;  
+ margin:14px 0 7px;  
+ font-weight:bold;  
+}  
+input,select{  
+ width:100%;  
+ padding:13px;  
+ border-radius:9px;  
+ border:1px solid #42617f;  
+ background:#071426;  
+ color:white;  
+ font-size:16px;  
+}  
+button{  
+ border:0;  
+ border-radius:10px;  
+ padding:14px;  
+ font-size:16px;  
+ font-weight:bold;  
+ cursor:pointer;  
+}  
+.principal{  
+ width:100%;  
+ margin-top:18px;  
+ background:#00c6d9;  
+ color:#061526;  
+}  
+.secundario{  
+ background:#24496c;  
+ color:white;  
+ margin:8px 5px 0 0;  
+}  
+button:disabled{opacity:.5}  
+.status{  
+ display:none;  
+ margin-top:14px;  
+ padding:12px;  
+ border-radius:9px;  
+ background:#071426;  
+ line-height:1.5;  
+ overflow-wrap:anywhere;  
+}  
+.pequeno{font-size:13px;color:#b9cce0}  
+.oculto{display:none!important}  
+.pergunta{  
+ background:#091b30;  
+ border:1px solid #31506f;  
+ padding:15px;  
+ border-radius:12px;  
+ margin:15px 0;  
+}  
+.pergunta h3{font-size:17px;line-height:1.5}  
+.opcao{  
+ display:flex;  
+ gap:10px;  
+ align-items:flex-start;  
+ padding:12px;  
+ background:#142d49;  
+ border-radius:9px;  
+ margin:8px 0;  
+ cursor:pointer;  
+}  
+.opcao input{width:auto;margin-top:3px}  
+.correta{border:2px solid #18c879;background:#123d35}  
+.errada{border:2px solid #ff6262;background:#46232b}  
+.explicacao{  
+ background:#071426;  
+ padding:12px;  
+ border-radius:9px;  
+ margin-top:10px;  
+ line-height:1.5;  
+}  
+.barra{  
+ height:9px;  
+ background:#263e58;  
+ border-radius:20px;  
+ overflow:hidden;  
+ margin:12px 0;  
+}  
+.barra div{  
+ height:100%;  
+ width:0;  
+ background:#00d6c5;  
+}  
+.item{  
+ padding:12px;  
+ background:#071426;  
+ border-radius:9px;  
+ margin:9px 0;  
+}  
+.resultado{  
+ text-align:center;  
+ padding:20px;  
+ background:#073e48;  
+ border-radius:12px;  
+}  
+.nota{  
+ font-size:48px;  
+ font-weight:bold;  
+ color:#00e2cf;  
+}  
+footer{  
+ text-align:center;  
+ color:#829bb5;  
+ padding:25px;  
+ font-size:12px;  
+}  
+</style>  </head>  <body>  <header>  
+<h1>🧠 ESTUDANTE INTELIGENTE</h1>  
+<p>Aprenda. Pratique. Evolua.</p>  
+<div class="credito">  
+CRIADO POR ERICK MATHEUS SILVA PAIXÃO  
+</div>  
+</header>  <main>  <section class="card" id="painel">  <h2>📚 Criar simulado</h2>  <p class="pequeno">  
+Digite qualquer assunto e deixe a inteligência artificial criar suas questões.  
+</p>  <label>Ano escolar</label>
+<select id="ano">
+
+<option>1º ano</option>  
+<option>2º ano</option>  
+<option>3º ano</option>  
+<option>4º ano</option>  
+<option>5º ano</option>  
+<option>6º ano</option>  
+<option>7º ano</option>  
+<option>8º ano</option>  
+<option>9º ano</option>  
+</select>  <label>Matéria</label>
+<select id="materia">
+
+<option>Matemática</option>  
+<option>Português</option>  
+<option>Ciências</option>  
+<option>Biologia</option>  
+<option>Física</option>  
+<option>Química</option>  
+<option>História</option>  
+<option>Geografia</option>  
+<option>Inglês</option>  
+<option>Arte</option>  
+<option>Educação Física</option>  
+<option>Informática e Tecnologia</option>  
+<option>Ensino Religioso</option>  
+</select>  <label>Assunto</label>
+<input id="tema" placeholder="Ex.: divisão, energia, proparoxítona...">
+
+<label>Dificuldade</label>
+<select id="dificuldade">
+
+<option>Fácil</option>  
+<option>Amador</option>  
+<option selected>Médio</option>  
+<option>Difícil</option>  
+<option>Pro</option>  
+<option>Hard</option>  
+<option>Impossível</option>  
+</select>  <label>Quantidade de questões</label>
+<select id="quantidade">
+
+<option>10</option>  
+<option>15</option>  
+<option>20</option>  
+<option>25</option>  
+<option>30</option>  
+<option>35</option>  
+<option>40</option>  
+<option>45</option>  
+<option>50</option>  
+</select>  <button class="principal" id="gerar">  
+✨ GERAR SIMULADO  
+</button>  <div class="status" id="status"></div>  </section>  <section class="card">  <h2>📂 Meus assuntos salvos</h2>  <p class="pequeno">  
+Seus simulados ficam guardados neste navegador.  
+</p>  <div id="salvos"></div>  </section>  <section class="card oculto" id="areaQuiz">  <h2 id="titulo"></h2>  <div class="barra">  
+<div id="progresso"></div>  
+</div>  <p class="pequeno" id="contador"></p>  <div id="perguntas"></div>  <button class="principal" id="corrigir">  
+✅ CORRIGIR SIMULADO  
+</button>  <div id="resultado"></div>  <button class="secundario oculto" id="voltar">  
+VOLTAR  
+</button>  </section>  </main>  <footer>  
+ESTUDANTE INTELIGENTE • Seu aprendizado em primeiro lugar.  
+</footer>  <script>  
+  
+/* =====================================  
+   CHAVE DO GEMINI  
+   COLOQUE SUA NOVA CHAVE ENTRE AS ASPAS  
+   ===================================== */  
+  
+const API_KEY = "AQ.Ab8RN6IlySTd9rnMZXDuhxoATNru0YsATRSneLUv9WUzn2IMPw";  
+  
+/* MODELO OFICIAL */  
+const MODELO = "gemini-3.8-flash";  
+  
+const STORAGE = "estudante_inteligente_v5";  
+  
+let banco = carregarBanco();  
+let atual = null;  
+let respostas = {};  
+  
+const $ = id => document.getElementById(id);  
+  
+  
+/* CARREGAR BANCO */  
+  
+function carregarBanco(){  
+ try{  
+  return JSON.parse(localStorage.getItem(STORAGE)) || {};  
+ }catch(e){  
+  return {};  
+ }  
+}  
+  
+  
+/* SALVAR BANCO */  
+  
+function salvarBanco(){  
+ try{  
+  localStorage.setItem(STORAGE,JSON.stringify(banco));  
+  return true;  
+ }catch(e){  
+  mostrar("O armazenamento do navegador está cheio.",true);  
+  return false;  
+ }  
+}  
+  
+  
+/* MENSAGENS */  
+  
+function mostrar(texto,erro=false){  
+ const el=$("status");  
+ el.style.display="block";  
+ el.style.color=erro?"#ff9999":"#b9eaff";  
+ el.textContent=texto;  
+}  
+  
+  
+/* IDENTIFICAR ASSUNTO */  
+  
+function chaveTema(m,t,a,d){  
+ return [m,t,a,d].join("|").toLowerCase();  
+}  
+  
+  
+/* MOSTRAR SIMULADOS SALVOS */  
+  
+function renderizarSalvos(){  
+  
+ const area=$("salvos");  
+ area.innerHTML="";  
+  
+ const chaves=Object.keys(banco);  
+  
+ if(!chaves.length){  
+  area.textContent="Nenhum simulado salvo ainda.";  
+  return;  
+ }  
+  
+ chaves.sort((a,b)=>banco[b].data-banco[a].data);  
+  
+ chaves.forEach(k=>{  
+  
+  const item=banco[k];  
+  
+  const div=document.createElement("div");  
+  div.className="item";  
+  
+  const nome=document.createElement("strong");  
+  nome.textContent=item.tema;  
+  
+  const info=document.createElement("p");  
+  info.className="pequeno";  
+  info.textContent=  
+   item.materia+" • "+item.ano+  
+   " • "+item.questoes.length+" questões";  
+  
+  const usar=document.createElement("button");  
+  usar.className="secundario";  
+  usar.textContent="USAR SIMULADO";  
+  usar.onclick=()=>iniciar(item);  
+  
+  const excluir=document.createElement("button");  
+  excluir.className="secundario";  
+  excluir.textContent="EXCLUIR";  
+  
+  excluir.onclick=()=>{  
+   if(confirm("Deseja excluir este simulado?")){  
+    delete banco[k];  
+    salvarBanco();  
+    renderizarSalvos();  
+   }  
+  };  
+  
+  div.append(nome,info,usar,excluir);  
+  area.append(div);  
+  
+ });  
+}  
+  
+  
+/* VALIDAR QUESTÕES */  
+  
+function validar(q){  
+  
+ return q &&  
+ typeof q.pergunta==="string" &&  
+ q.pergunta.trim() &&  
+ Array.isArray(q.alternativas) &&  
+ q.alternativas.length===4 &&  
+ q.alternativas.every(x=>  
+  typeof x==="string" && x.trim()  
+ ) &&  
+ Number.isInteger(q.correta) &&  
+ q.correta>=0 &&  
+ q.correta<=3 &&  
+ typeof q.explicacao==="string";  
+}  
+  
+  
+/* LER JSON */  
+  
+function lerJSON(texto){  
+  
+ let limpo=texto.trim();  
+  
+ limpo=limpo  
+  .replace(/^```json\s*/i,"")  
+  .replace(/^```\s*/,"")  
+  .replace(/\s*```$/,"");  
+  
+ return JSON.parse(limpo);  
+}  
+  
+  
+/* GERAR SIMULADO COM GEMINI */  
+  
+async function gerar(){  
+  
+ const tema=$("tema").value.trim();  
+ const materia=$("materia").value;  
+ const ano=$("ano").value;  
+ const dificuldade=$("dificuldade").value;  
+ const quantidade=Number($("quantidade").value);  
+  
+ if(!tema){  
+  mostrar("Digite um assunto para estudar.",true);  
+  $("tema").focus();  
+  return;  
+ }  
+  
+ if(!API_KEY || API_KEY==="COLE_SUA_NOVA_CHAVE_AQUI"){  
+  mostrar("Coloque sua chave do Gemini no começo do código.",true);  
+  return;  
+ }  
+  
+ $("gerar").disabled=true;  
+ $("gerar").textContent="GERANDO...";  
+  
+ mostrar("🤖 A inteligência artificial está criando suas questões. Aguarde...");  
+  
+ try{  
+  
+  const prompt=`  
+Você é um professor especialista em educação brasileira.  
+  
+Crie exatamente ${quantidade} questões inéditas de múltipla escolha.  
+  
+DADOS:  
+Matéria: ${materia}  
+Ano escolar: ${ano}  
+Assunto: ${tema}  
+Dificuldade: ${dificuldade}  
+  
+REGRAS:  
+1. Todas as questões devem tratar do assunto informado.  
+2. Use português brasileiro.  
+3. Adeque o nível ao ano escolar.  
+4. Cada questão deve ter quatro alternativas.  
+5. Deve existir apenas uma resposta correta.  
+6. Não repita perguntas.  
+7. Distribua as respostas corretas entre as quatro posições.  
+8. Explique a resposta correta.  
+9. Não invente informações.  
+10. Crie exatamente ${quantidade} questões.  
+  
+FORMATO OBRIGATÓRIO:  
+  
+{  
+ "questoes": [  
+  {  
+   "pergunta": "Texto da pergunta",  
+   "alternativas": [  
+    "Alternativa A",  
+    "Alternativa B",  
+    "Alternativa C",  
+    "Alternativa D"  
+   ],  
+   "correta": 0,  
+   "explicacao": "Explicação da resposta"  
+  }  
+ ]  
+}  
+  
+O campo correta deve ser:  
+0 para a primeira alternativa;  
+1 para a segunda;  
+2 para a terceira;  
+3 para a quarta.  
+  
+Retorne somente JSON válido.  
+Não use markdown.  
+`;  
+  
+  const controller=new AbortController();  
+  
+  const timeout=setTimeout(()=>{  
+   controller.abort();  
+  },180000);  
+  
+  let resposta;  
+  
+  try{  
+  
+   resposta=await fetch(  
+    "https://generativelanguage.googleapis.com/v1beta/models/"  
+    +MODELO+":generateContent",  
+    {  
+     method:"POST",  
+  
+     headers:{  
+      "Content-Type":"application/json",  
+      "x-goog-api-key":API_KEY  
+     },  
+  
+     body:JSON.stringify({  
+  
+      contents:[  
+       {  
+        role:"user",  
+        parts:[  
+         {text:prompt}  
+        ]  
+       }  
+      ],  
+  
+      generationConfig:{  
+       responseMimeType:"application/json",  
+       maxOutputTokens:16000  
+      }  
+  
+     }),  
+  
+     signal:controller.signal  
+    }  
+   );  
+  
+  }finally{  
+   clearTimeout(timeout);  
+  }  
+  
+  const dados=await resposta.json();  
+  
+  if(!resposta.ok){  
+  
+   throw new Error(  
+    dados.error?.message ||  
+    "Erro HTTP "+resposta.status  
+   );  
+  
+  }  
+  
+  const candidato=dados.candidates?.[0];  
+  
+  if(!candidato){  
+   throw new Error("O Gemini não retornou uma resposta.");  
+  }  
+  
+  if(candidato.finishReason==="MAX_TOKENS"){  
+   throw new Error("A resposta ficou grande demais. Tente gerar menos questões.");  
+  }  
+  
+  const texto=candidato.content?.parts  
+   ?.map(p=>p.text||"")  
+   .join("");  
+  
+  if(!texto){  
+   throw new Error("A inteligência artificial não retornou perguntas.");  
+  }  
+  
+  const resultado=lerJSON(texto);  
+  
+  if(!Array.isArray(resultado.questoes)){  
+   throw new Error("Formato de questões inválido.");  
+  }  
+  
+  const validas=resultado.questoes.filter(validar);  
+  
+  if(validas.length!==quantidade){  
+   throw new Error(  
+    "Foram criadas "+validas.length+  
+    " questões válidas, mas você pediu "+quantidade+  
+    ". Tente novamente."  
+   );  
+  }  
+  
+  
+  /* SALVAMENTO AUTOMÁTICO */  
+  
+  const chave=chaveTema(  
+   materia,  
+   tema,  
+   ano,  
+   dificuldade  
+  );  
+  
+  const antigas=banco[chave]?.questoes || [];  
+  
+  const unicas=new Map();  
+  
+  [...antigas,...validas].forEach(q=>{  
+  
+   const id=q.pergunta.trim().toLowerCase();  
+  
+   if(!unicas.has(id)){  
+    unicas.set(id,q);  
+   }  
+  
+  });  
+  
+  banco[chave]={  
+  
+   tema,  
+   materia,  
+   ano,  
+   dificuldade,  
+  
+   questoes:Array.from(unicas.values()).slice(-300),  
+  
+   data:Date.now()  
+  
+  };  
+  
+  salvarBanco();  
+  renderizarSalvos();  
+  
+  mostrar("✅ Simulado criado e salvo automaticamente!");  
+  
+  iniciar({  
+   tema,  
+   materia,  
+   ano,  
+   dificuldade,  
+   questoes:validas  
+  });  
+  
+ }catch(e){  
+  
+  console.error(e);  
+  
+  let mensagem=e.message;  
+  
+  if(e.name==="AbortError"){  
+   mensagem="A geração demorou demais. Tente com menos questões.";  
+  }  
+  
+  mostrar("Erro ao gerar simulado: "+mensagem,true);  
+  
+ }finally{  
+  
+  $("gerar").disabled=false;  
+  $("gerar").textContent="✨ GERAR SIMULADO";  
+  
+ }  
+  
+}  
+  
+  
+/* INICIAR SIMULADO */  
+  
+function iniciar(item){  
+  
+ atual=item;  
+ respostas={};  
+  
+ $("painel").classList.add("oculto");  
+ $("areaQuiz").classList.remove("oculto");  
+  
+ $("titulo").textContent=  
+  "📖 "+item.tema+" — "+item.materia;  
+  
+ $("contador").textContent=  
+  item.ano+" • "+item.dificuldade+  
+  " • "+item.questoes.length+" questões";  
+  
+ $("resultado").innerHTML="";  
+  
+ $("corrigir").classList.remove("oculto");  
+ $("voltar").classList.add("oculto");  
+  
+ const area=$("perguntas");  
+ area.innerHTML="";  
+  
+ item.questoes.forEach((q,i)=>{  
+  
+  const div=document.createElement("div");  
+  div.className="pergunta";  
+  
+  const h=document.createElement("h3");  
+  h.textContent=(i+1)+". "+q.pergunta;  
+  
+  div.append(h);  
+  
+  q.alternativas.forEach((alt,j)=>{  
+  
+   const label=document.createElement("label");  
+   label.className="opcao";  
+  
+   const radio=document.createElement("input");  
+   radio.type="radio";  
+   radio.name="q"+i;  
+   radio.value=j;  
+  
+   radio.onchange=()=>{  
+    respostas[i]=j;  
+    atualizarProgresso();  
+   };  
+  
+   const texto=document.createElement("span");  
+  
+   texto.textContent=  
+    String.fromCharCode(65+j)+") "+alt;  
+  
+   label.append(radio,texto);  
+   div.append(label);  
+  
+  });  
+  
+  area.append(div);  
+  
+ });  
+  
+ atualizarProgresso();  
+  
+ window.scrollTo({  
+  top:0,  
+  behavior:"smooth"  
+ });  
+  
+}  
+  
+  
+/* PROGRESSO */  
+  
+function atualizarProgresso(){  
+  
+ const total=atual.questoes.length;  
+ const feitos=Object.keys(respostas).length;  
+  
+ $("progresso").style.width=  
+  (feitos/total*100)+"%";  
+  
+}  
+  
+  
+/* CORRIGIR */  
+  
+function corrigir(){  
+  
+ const total=atual.questoes.length;  
+  
+ const respondidas=  
+  Object.keys(respostas).length;  
+  
+ if(respondidas<total){  
+  
+  if(!confirm(  
+   "Você respondeu "+respondidas+  
+   " de "+total+  
+   " questões. Deseja corrigir mesmo assim?"  
+  )){  
+   return;  
+  }  
+  
+ }  
+  
+ let acertos=0;  
+  
+ const blocos=  
+  $("perguntas").querySelectorAll(".pergunta");  
+  
+ atual.questoes.forEach((q,i)=>{  
+  
+  const escolha=respostas[i];  
+  
+  const opcoes=  
+   blocos[i].querySelectorAll(".opcao");  
+  
+  opcoes.forEach((op,j)=>{  
+  
+   op.style.pointerEvents="none";  
+  
+   if(j===q.correta){  
+    op.classList.add("correta");  
+   }  
+  
+   if(j===escolha && j!==q.correta){  
+    op.classList.add("errada");  
+   }  
+  
+  });  
+  
+  if(escolha===q.correta){  
+   acertos++;  
+  }  
+  
+  const explicacao=document.createElement("div");  
+  explicacao.className="explicacao";  
+  
+  const titulo=document.createElement("strong");  
+  
+  titulo.textContent=  
+   escolha===q.correta  
+   ?"✅ Você acertou!"  
+   :"❌ Resposta correta: "+  
+    String.fromCharCode(65+q.correta);  
+  
+  const texto=document.createElement("p");  
+  texto.textContent=q.explicacao;  
+  
+  explicacao.append(titulo,texto);  
+  
+  blocos[i].append(explicacao);  
+  
+ });  
+  
+ const porcentagem=  
+  Math.round(acertos/total*100);  
+  
+ let mensagem=  
+  "Continue estudando. Você consegue melhorar!";  
+  
+ if(porcentagem>=90){  
+  mensagem="Excelente! Você domina esse assunto!";  
+ }else if(porcentagem>=70){  
+  mensagem="Muito bem! Continue assim!";  
+ }else if(porcentagem>=50){  
+  mensagem="Bom esforço! Revise as explicações!";  
+ }  
+  
+ $("resultado").innerHTML=`  
+ <div class="resultado">  
+  <h2>🏆 RESULTADO FINAL</h2>  
+  <div class="nota">${porcentagem}%</div>  
+  <h3>${acertos} de ${total} acertos</h3>  
+  <p>${mensagem}</p>  
+ </div>  
+ `;  
+  
+ $("corrigir").classList.add("oculto");  
+ $("voltar").classList.remove("oculto");  
+  
+ $("resultado").scrollIntoView({  
+  behavior:"smooth"  
+ });  
+  
+}  
+  
+  
+/* VOLTAR */  
+  
+function voltar(){  
+  
+ $("areaQuiz").classList.add("oculto");  
+ $("painel").classList.remove("oculto");  
+ $("status").style.display="none";  
+  
+ window.scrollTo({  
+  top:0,  
+  behavior:"smooth"  
+ });  
+  
+}  
+  
+  
+/* BOTÕES */  
+  
+$("gerar").onclick=gerar;  
+$("corrigir").onclick=corrigir;  
+$("voltar").onclick=voltar;  
+  
+  
+/* CARREGAR SALVOS */  
+  
+renderizarSalvos();  
+  
+</script>  </body>  
+    </html>
